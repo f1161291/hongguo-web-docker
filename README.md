@@ -92,7 +92,7 @@ docker compose up -d
 docker build -t hongguo-web:local .
 ```
 
-本地构建未注入版本时镜像 label 显示 `dev`；GitHub Actions 构建会自动从 `package.json` 读取版本并写入 label。
+本地构建未注入版本时镜像 label 显示 `dev`；GitHub Actions 构建会自动从 `package.json` 读取版本并写入 `app-version` label。`org.opencontainers.image.version` 由 Actions 元数据组件管理，记录的是镜像标签（如 `latest`）。
 
 `.github/workflows/docker.yml` 在推送到 `main`、打 `v*` 标签或手动触发时，用 GitHub Actions 构建并推送镜像到 GHCR，同时写入 `latest`、版本标签与短 SHA 标签。GHCR 包当前为公开，可直接匿名拉取。
 

@@ -20,6 +20,7 @@ ARG VERSION=dev
 LABEL org.opencontainers.image.title="hongguo-web-docker" \
       org.opencontainers.image.description="红果短剧网页版（自托管 Node.js 播放器）容器镜像" \
       org.opencontainers.image.version="${VERSION}" \
+      org.opencontainers.image.app-version="${VERSION}" \
       org.opencontainers.image.source="https://github.com/f1161291/hongguo-web-docker" \
       org.opencontainers.image.url="https://github.com/sunnysky123/hongguo-web" \
       org.opencontainers.image.licenses="MIT"
