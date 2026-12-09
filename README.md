@@ -77,12 +77,18 @@ docker pull js.xiray.de5.net/ghcr.io/f1161291/hongguo-web-docker:latest
 image: js.xiray.de5.net/ghcr.io/f1161291/hongguo-web-docker:latest
 ```
 
-## 自行构建镜像
+## 更新与自行构建
+
+compose 已移除 `build` 段，只使用 GHCR 上的现成镜像。更新镜像：
 
 ```bash
-docker compose build                 # 本地构建，构建阶段会跑上游 244 项自检
+docker compose pull
 docker compose up -d
-# 或只构建并打自定义标签
+```
+
+确实要在本地构建时，手动执行（构建阶段会跑上游 244 项自检）：
+
+```bash
 docker build --build-arg VERSION=1.4.0 -t hongguo-web:local .
 ```
 
@@ -90,7 +96,7 @@ docker build --build-arg VERSION=1.4.0 -t hongguo-web:local .
 
 ## 安全提示
 
-- 容器监听 `0.0.0.0`，`ADMIN_TOKEN` 必须设置为足够长的随机值。
+- 容器监听 `0.0.0.0`，compose 已内置随机 `ADMIN_TOKEN`；仓库公开可见，公网部署前请自行更换。
 - 不建议直接暴露到公网；放在反代之后并限制来源更稳妥。
 - 本项目仅供技术研究与学习，请勿用于批量抓取或传播受版权保护的内容。
 

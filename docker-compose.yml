@@ -2,12 +2,8 @@ name: hongguo-web
 
 services:
   hongguo-web:
+    # 直接使用 GHCR 上已构建好的镜像；需要本地构建时用 docker build 手动执行。
     image: ghcr.io/f1161291/hongguo-web-docker:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
-      args:
-        VERSION: "1.4.0"
     container_name: hongguo-web
     restart: unless-stopped
     stop_grace_period: 10s
