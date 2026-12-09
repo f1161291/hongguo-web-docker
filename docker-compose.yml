@@ -12,19 +12,20 @@ services:
     restart: unless-stopped
     stop_grace_period: 10s
     ports:
-      # 宿主机端口可用 .env 里的 HOST_PORT 调整；容器内固定 8000。
-      - "${HOST_PORT:-8000}:8000"
+      # 宿主机端口直接写在这里；容器内固定 8000。
+      - "8000:8000"
     environment:
       BIND_HOST: "0.0.0.0"
       PORT: "8000"
       HG_OPEN_BROWSER: "false"
-      # 容器对外暴露，必须设置管理口令；未设置时 compose 直接拒绝启动。
-      ADMIN_TOKEN: ${ADMIN_TOKEN:?请先在 .env 中设置 ADMIN_TOKEN}
+      # 管理口令已直接写入。仓库公开，任何人都可看到此值；
+      # 需要更换时改这里再重建容器即可。
+      ADMIN_TOKEN: "7fc30bd79c3cf0afedf4aae7a7cdd0fc904b38c089c82c94"
       HONGGUO_DATA_DIR: /app/data
       HONGGUO_DOWNLOAD_DIR: /app/data/download
-      HONGGUO_CACHE_MAX_FILES: "${HONGGUO_CACHE_MAX_FILES:-30}"
-      HONGGUO_DOWNLOAD_CONCURRENCY: "${HONGGUO_DOWNLOAD_CONCURRENCY:-2}"
-      HG_DEVICE_ID: "${HG_DEVICE_ID:-}"
+      HONGGUO_CACHE_MAX_FILES: "30"
+      HONGGUO_DOWNLOAD_CONCURRENCY: "2"
+      HG_DEVICE_ID: ""
     volumes:
       # 首次启动时 Docker 会把镜像内的 config.json / apikeys.json 复制进命名卷。
       - hongguo-config:/app/server/config

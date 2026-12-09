@@ -12,22 +12,14 @@
 ```bash
 git clone https://github.com/f1161291/hongguo-web-docker.git
 cd hongguo-web-docker
-cp .env.example .env
-# 必须修改 .env 里的 ADMIN_TOKEN，例如：openssl rand -hex 24
 docker compose up -d
 ```
 
-`.env` 不是必需的，它只是给 Compose 提供变量值的其中一种方式。也可以直接导出 shell 环境变量（优先级高于 `.env`）：
+所有运行参数已直接写在 `docker-compose.yml` 的 `ports` / `environment` 段，无需 `.env`，也无需导出任何 shell 变量。要改端口或口令，直接编辑该文件后执行 `docker compose up -d` 重建容器即可。
 
-```bash
-export ADMIN_TOKEN=$(openssl rand -hex 24)
-export HOST_PORT=8000
-docker compose up -d
-```
+**注意**：`ADMIN_TOKEN` 明文写在公开仓库里，任何人都可看到。若部署在公网环境，建议先改成私有仓库，或在部署后自行更换口令。
 
-还可以用 `docker compose --env-file /绝对路径/我的.env up -d` 指定任意路径的变量文件。不建议把口令明文写进 `docker-compose.yml`，那会随仓库一起提交。
-
-打开 `http://<宿主机IP>:${HOST_PORT}`（默认 8000）。查看状态：
+打开 `http://<宿主机IP>:8000`。查看状态：
 
 ```bash
 docker compose ps          # STATUS 应显示 healthy
@@ -37,15 +29,15 @@ docker compose down        # 停止，数据卷保留
 
 ## 配置
 
-全部通过 `.env` 与 compose 环境变量注入，无需进容器改文件：
+全部写死在 `docker-compose.yml`，无需进容器改文件：
 
-| 变量 | 默认值 | 说明 |
+| 变量 | 当前值 | 说明 |
 | --- | --- | --- |
-| `HOST_PORT` | `8000` | 宿主机映射端口 |
-| `ADMIN_TOKEN` | 必填 | 管理接口口令；未设置时 compose 拒绝启动 |
+| 宿主机端口 | `8000` | `ports` 段第一项，冒号前为宿主机端口 |
+| `ADMIN_TOKEN` | 已在文件中 | 管理接口口令，公开仓库中可见，按需自行更换 |
 | `HONGGUO_CACHE_MAX_FILES` | `30` | 解密缓存文件数上限，`0` 表示不限 |
 | `HONGGUO_DOWNLOAD_CONCURRENCY` | `2` | 同时下载集数，范围 1–8 |
-| `HG_DEVICE_ID` | 自动生成 | 多实例部署时给每个实例填不同值 |
+| `HG_DEVICE_ID` | 留空 | 留空则自动生成；多实例部署时给每个实例填不同值 |
 
 需要修改上游其它配置（如 `upstream.api_host`、限流参数）时，可编辑命名卷内的 `server/config/config.json` 后重启容器：
 
