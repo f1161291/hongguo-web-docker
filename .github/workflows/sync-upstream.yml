@@ -1,0 +1,77 @@
+name: 自动同步上游源码
+
+on:
+  schedule:
+    # GitHub 不向非 Fork 仓库推送上游变更事件，用每小时轮询代替。
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: upstream-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出本仓库
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: 读取已同步的上游版本
+        id: local
+        run: echo "sha=$(tr -d '[:space:]' < .upstream-sha)" >> "$GITHUB_OUTPUT"
+
+      - name: 获取上游最新提交
+        id: remote
+        run: |
+          sha=$(git ls-remote https://github.com/sunnysky123/hongguo-web.git refs/heads/main | awk '{print $1}')
+          test -n "$sha"
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+      - name: 判断是否需要同步
+        id: changed
+        run: |
+          if [ "${{ steps.local.outputs.sha }}" = "${{ steps.remote.outputs.sha }}" ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "上游无新提交"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "发现新提交 ${{ steps.remote.outputs.sha }}"
+          fi
+
+      - name: 检出上游源码
+        if: steps.changed.outputs.changed == 'true'
+        uses: actions/checkout@v4
+        with:
+          repository: sunnysky123/hongguo-web
+          ref: main
+          path: upstream
+          fetch-depth: 1
+
+      - name: 同步源码并提交
+        if: steps.changed.outputs.changed == 'true'
+        run: |
+          set -e
+          # 只同步容器运行所需的上游源码；本机运行态文件不覆盖。
+          rsync -a --delete \
+            --exclude 'config/apikeys.json' \
+            --exclude 'stream-cache/' \
+            upstream/server/ server/
+          rsync -a --delete upstream/web/ web/
+          cp upstream/package.json upstream/LICENSE ./
+          printf '%s\n' '${{ steps.remote.outputs.sha }}' > .upstream-sha
+
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add server web package.json LICENSE .upstream-sha
+          if git diff --cached --quiet; then
+            echo "源码与版本标记均无变化，跳过提交"
+          else
+            git commit -m "chore: 同步上游源码 ${{ steps.remote.outputs.sha }}"
+            git push origin "HEAD:${{ github.ref_name }}"
+          fi

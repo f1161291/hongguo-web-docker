@@ -53,6 +53,10 @@ docker compose restart
 
 首次启动 Docker 会把镜像内预置的文件复制进命名卷，因此升级镜像不会丢失身份与下载内容。若改成宿主机 bind mount，需先把宿主目录属主设为 `1000:1000`（容器内以 `node` 用户运行）。
 
+## 自动同步上游
+
+`.github/workflows/sync-upstream.yml` 每小时检查一次上游 `sunnysky123/hongguo-web` 的 `main` 分支（也可在 Actions 页面手动运行）。发现新提交后自动同步 `server/`、`web/`、`package.json`、`LICENSE`，把新提交 SHA 写入 `.upstream-sha` 并推送到本仓库；这次推送会再次触发镜像构建，因此镜像会跟着上游更新。运行态文件 `apikeys.json`、`stream-cache/` 与容器化文件不会被覆盖。
+
 ## 网络加速（可选）
 
 网络访问 GitHub / GHCR 不畅时，可使用第三方加速入口 `https://js.xiray.de5.net/`（只读拉取，不要向它提交任何凭据）：
