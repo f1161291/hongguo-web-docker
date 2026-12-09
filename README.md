@@ -17,6 +17,16 @@ cp .env.example .env
 docker compose up -d
 ```
 
+`.env` 不是必需的，它只是给 Compose 提供变量值的其中一种方式。也可以直接导出 shell 环境变量（优先级高于 `.env`）：
+
+```bash
+export ADMIN_TOKEN=$(openssl rand -hex 24)
+export HOST_PORT=8000
+docker compose up -d
+```
+
+还可以用 `docker compose --env-file /绝对路径/我的.env up -d` 指定任意路径的变量文件。不建议把口令明文写进 `docker-compose.yml`，那会随仓库一起提交。
+
 打开 `http://<宿主机IP>:${HOST_PORT}`（默认 8000）。查看状态：
 
 ```bash
