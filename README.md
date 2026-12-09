@@ -15,9 +15,9 @@ cd hongguo-web-docker
 docker compose up -d
 ```
 
-所有运行参数已直接写在 `docker-compose.yml` 的 `ports` / `environment` 段，无需 `.env`，也无需导出任何 shell 变量。要改端口或口令，直接编辑该文件后执行 `docker compose up -d` 重建容器即可。
+所有运行参数已直接写在 `docker-compose.yml` 的 `ports` / `environment` 段，无需 `.env`，也无需导出任何 shell 变量。要改端口，直接编辑 `ports` 后执行 `docker compose up -d` 重建容器即可。
 
-**注意**：`ADMIN_TOKEN` 明文写在公开仓库里，任何人都可看到。若部署在公网环境，建议先改成私有仓库，或在部署后自行更换口令。
+`ADMIN_TOKEN` 默认为空。留空时服务首次启动会自动生成管理口令，写入卷内 `server/config/apikeys.json`，并在日志中打印一次；重启后沿用同一口令。需要固定口令时，在 compose 的 `ADMIN_TOKEN` 处填写即可。
 
 打开 `http://<宿主机IP>:8000`。查看状态：
 
@@ -34,7 +34,7 @@ docker compose down        # 停止，数据卷保留
 | 变量 | 当前值 | 说明 |
 | --- | --- | --- |
 | 宿主机端口 | `8000` | `ports` 段第一项，冒号前为宿主机端口 |
-| `ADMIN_TOKEN` | 已在文件中 | 管理接口口令，公开仓库中可见，按需自行更换 |
+| `ADMIN_TOKEN` | 空 | 留空则首次启动自动生成并持久化；需要固定时填写 |
 | `HONGGUO_CACHE_MAX_FILES` | `30` | 解密缓存文件数上限，`0` 表示不限 |
 | `HONGGUO_DOWNLOAD_CONCURRENCY` | `2` | 同时下载集数，范围 1–8 |
 | `HG_DEVICE_ID` | 留空 | 留空则自动生成；多实例部署时给每个实例填不同值 |
@@ -98,7 +98,7 @@ docker build -t hongguo-web:local .
 
 ## 安全提示
 
-- 容器监听 `0.0.0.0`，compose 已内置随机 `ADMIN_TOKEN`；仓库公开可见，公网部署前请自行更换。
+- 容器监听 `0.0.0.0`；`ADMIN_TOKEN` 留空时首次启动自动生成，公网部署建议显式设置固定值。
 - 不建议直接暴露到公网；放在反代之后并限制来源更稳妥。
 - 本项目仅供技术研究与学习，请勿用于批量抓取或传播受版权保护的内容。
 

@@ -14,9 +14,9 @@ services:
       BIND_HOST: "0.0.0.0"
       PORT: "8000"
       HG_OPEN_BROWSER: "false"
-      # 管理口令已直接写入。仓库公开，任何人都可看到此值；
-      # 需要更换时改这里再重建容器即可。
-      ADMIN_TOKEN: "7fc30bd79c3cf0afedf4aae7a7cdd0fc904b38c089c82c94"
+      # 管理口令默认为空：首次启动由服务自动生成并写入卷内 apikeys.json，
+      # 日志打印一次；需要固定口令时在此填写。
+      ADMIN_TOKEN: ""
       HONGGUO_DATA_DIR: /app/data
       HONGGUO_DOWNLOAD_DIR: /app/data/download
       HONGGUO_CACHE_MAX_FILES: "30"
