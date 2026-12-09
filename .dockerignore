@@ -1,0 +1,14 @@
+.git
+.github
+.env
+.env.*
+!.env.example
+dist
+node_modules
+download
+server/stream-cache
+server/config/apikeys.json
+screenshot
+*.zip
+*.log
+README.md
