@@ -27,6 +27,12 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: 读取应用版本
+        id: appver
+        run: |
+          version=$(node -e "console.log(require('./package.json').version)")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
       - name: 生成镜像标签与元数据
         id: meta
         uses: docker/metadata-action@v5
@@ -42,6 +48,8 @@ jobs:
         with:
           context: .
           push: true
+          build-args: |
+            VERSION=${{ steps.appver.outputs.version }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha

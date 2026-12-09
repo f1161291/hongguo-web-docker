@@ -2,7 +2,7 @@
 
 红果短剧网页版的 Docker 封装：把 [sunnysky123/hongguo-web](https://github.com/sunnysky123/hongguo-web) 的源码（MIT）打制成可直接运行的容器镜像，并推送到 GHCR。上游业务逻辑一行未改，仅增加 `Dockerfile`、`docker-compose.yml` 与自动构建工作流。
 
-- 上游同步版本：`1.4.0`，commit `4664a3912839f93e206845a1167361fbd60d3e69`
+- 初始同步版本：`1.4.0`（commit `4664a3912839f93e206845a1167361fbd60d3e69`）；当前同步版本以仓库内 `.upstream-sha` 为准
 - 镜像地址：`ghcr.io/f1161291/hongguo-web-docker:latest`
 - 基础镜像：`node:22-alpine`（零第三方 npm 依赖）
 - 容器内监听：`0.0.0.0:8000`
@@ -89,10 +89,12 @@ docker compose up -d
 确实要在本地构建时，手动执行（构建阶段会跑上游 244 项自检）：
 
 ```bash
-docker build --build-arg VERSION=1.4.0 -t hongguo-web:local .
+docker build -t hongguo-web:local .
 ```
 
-`.github/workflows/docker.yml` 在推送到 `main`、打 `v*` 标签或手动触发时，用 GitHub Actions 构建并推送镜像到 GHCR，同时写入 `latest`、版本标签与短 SHA 标签。GHCR 包可见性如为私有，请在仓库右侧 Packages 页面手动改为 Public。
+本地构建未注入版本时镜像 label 显示 `dev`；GitHub Actions 构建会自动从 `package.json` 读取版本并写入 label。
+
+`.github/workflows/docker.yml` 在推送到 `main`、打 `v*` 标签或手动触发时，用 GitHub Actions 构建并推送镜像到 GHCR，同时写入 `latest`、版本标签与短 SHA 标签。GHCR 包当前为公开，可直接匿名拉取。
 
 ## 安全提示
 

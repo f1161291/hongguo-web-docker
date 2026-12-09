@@ -15,7 +15,8 @@ RUN node server/src/main.js --selftest
 # ---------- 阶段 2：最终运行镜像 ----------
 FROM node:22-alpine
 
-ARG VERSION=1.4.0
+# 版本由构建流程从 package.json 注入；未注入时标记为 dev，避免写死过期版本。
+ARG VERSION=dev
 LABEL org.opencontainers.image.title="hongguo-web-docker" \
       org.opencontainers.image.description="红果短剧网页版（自托管 Node.js 播放器）容器镜像" \
       org.opencontainers.image.version="${VERSION}" \
